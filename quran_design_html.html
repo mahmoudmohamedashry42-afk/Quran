@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar" style="font-family: 'Tajawal', 'Amiri', system-ui; background: #FAF7F2; color: #1E2421; min-height: 100vh; margin: 0;">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تطبيق القرآن الكريم - تصميم UI</title>
+  <style>
+    :root {
+      --bg-light: #FAF7F2;
+      --bg-dark: #121614;
+      --primary: #1B5E20;
+      --primary-hover: #145018;
+      --secondary: #C5A059;
+      --secondary-hover: #B8964E;
+      --text: #1E2421;
+      --text-light: #F5F0E8;
+      --accent-gold: #E8DFD1;
+      --emerald-light: #2E7D32;
+      --emerald-dark: #1B5E20;
+      --surface: #FFFFFF;
+      --surface-dark: #1A222A;
+      --border: #E0E0E0;
+      --border-dark: #37474F;
+      --verse-end: #1B5E20;
+      --star-gold: #C5A059;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-light);
+      color: var(--text);
+      direction: rtl;
+      font-family: 'Tajawal', 'Amiri', 'Jameel Noori Nastaleeq', serif;
+      transition: all 0.3s ease;
+    }
+    .dark-mode body {
+      background: var(--bg-dark);
+      color: var(--text-light);
+    }
+    /* Islamic geometric pattern background */
+    .pattern-bg {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(#FAF7F2 1px, transparent 1px),
+        linear-gradient(90deg, #FAF7F2 1px, #E0E0E0 1px);
+      background-size: 60px 60px;
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .dark-mode .pattern-bg {
+      background-image:
+        linear-gradient(var(--bg-dark) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-dark) 1px, #37474F 1px);
+    }
+    /* Main container with elevated background */
+    .main-container {
+      position: relative;
+      z-index: 1;
+      max-width: 390px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+    /* Screen base style */
+    .screen {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      min-height: 600px;
+      box-shadow:
+        0 4px 20px rgba(0,0,0,0.08),
+        0 0 0 1px rgba(0,0,0,0.02);
+      transition: all 0.3s ease;
+    }
+    .dark-mode .screen {
+      background: var(--surface-dark);
+      box-shadow:
+        0 4px 20px rgba(0,0,0,0.4),
+        0 0 0 1px rgba(0,0,0,0.3);
+    }
+    /* Header style */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dark-mode .header {
+      border-color: var(--border-dark);
+    }
+    .header-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .greeting {
+      font-size: 16px;
+      color: #6B7B8C;
+      margin-right: 12px;
+    }
+    .search-container {
+      flex: 1;
+      max-width: 65%;
+      margin: 0 12px;
+    }
+    .search-box {
+      width: 100%;
+      background: #F5F5F5;
+      border: none;
+      border-radius: 24px;
+      padding: 12px 20px 12px 48px;
+      font-size: 15px;
+      color: var(--text);
+      font-family: 'Tajawal', sans-serif;
+      transition: all 0.2s;
+    }
+    .dark-mode .search-box {
+      background: #2A3039;
+      color: var(--text-light);
+    }
+    .search-box::placeholder {
+      color: #888;
+    }
+    .search-box::-webkit-search-decoration {
+      display: none;
+    }
+    /* Magnifier icon position */
+    .search-icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      color: #888;
+    }
+    .dark-mode .search-icon {
+      color: #aaa;
+    }
+    /* Tab buttons */
+    .tab-buttons {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 28px;
+      padding: 4px;
+      background: #F0F0F0;
+      border-radius: 20px;
+    }
+    .dark-mode .tab-buttons {
+      background: #303641;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 16px;
+      background: transparent;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+    .tab-btn:hover:not(.active) {
+      background: #E8F5E9;
+    }
+    .dark-mode .tab-btn:hover:not(.active) {
+      background: #37474F;
+      color: var(--text-light);
+    }
+    /* Surah list */
+    .surah-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    .surah-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .surah-list::-webkit-scrollbar-thumb {
+      background: #E0E0E0;
+      border-radius: 2px;
+    }
+    .dark-mode .surah-list::-webkit-scrollbar-thumb {
+      background: #37474F;
+    }
+    .list-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      background: #FAFAFA;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dark-mode .list-item {
+      background: #2A3039;
+    }
+    .list-item:hover {
+      background: #F5F5F5;
+    }
+    .dark-mode .list-item:hover {
+      background: #353D47;
+    }
+    .list-item.selected {
+      background: rgba(27, 94, 32, 0.1);
+    }
+    .dark-mode .list-item.selected {
+      background: rgba(46, 125, 50, 0.15);
+    }
+    .badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--star-gold);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      margin-right: 14px;
+      flex-shrink: 0;
+    }
+    .surah-info {
+      flex: 1;
+    }
+    .surah-name {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .surah-details {
+      font-size: 11px;
+      color: #6B7B8C;
+    }
+    .audio-btn {
+      width: 32px;
+      height: 32px;
+      background: #E8F4FD;
+      border: 1px solid #1B5E20;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1B5E20;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .dark-mode .audio-btn {
+      background: #2A3A45;
+      border-color: #2E7D32;
+      color: #2E7D32;
+    }
+    .audio-btn:hover {
+      background: #1B5E20;
+      color: white;
+    }
+    /* Continue Reading Card */
+    .continue-card {
+      background: linear-gradient(135deg, #FFFEF7 0%, #FAF7F2 100%);
+      border: 1px solid #E0E0E0;
+      border-radius: 20px;
+      padding: 20px 16px;
+      margin: 24px 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .dark-mode .continue-card {
+      background: linear-gradient(135deg, #202C32 0%, #1A222A 100%);
+      border-color: #37474F;
+    }
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-icon svg {
+      width: 28px;
+      height: 28px;
+      color: white;
+    }
+    .card-content {
+      flex: 1;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .card-subtitle {
+      font-size: 12px;
+      color: #6B7B8C;
+    }
+    .resume-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .resume-btn:hover {
+      background: var(--primary-hover);
+    }
+    /* Mushaf Reading Screen */
+    .mushaf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dark-mode .mushaf-header {
+      border-color: var(--border-dark);
+    }
+    .surah-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .page-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .page-number {
+      font-size: 14px;
+      color: var(--secondary);
+    }
+    .bookmark-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      color: #6B7B8C;
+      font-size: 18px;
+      transition: color 0.2s;
+    }
+    .dark-mode .bookmark-btn {
+      color: #888;
+    }
+    .bookmark-btn.bookmarked {
+      color: var(--secondary);
+    }
+    .play-top-btn {
+      width: 40px;
+      height: 40px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .mushaf-content {
+      text-align: center;
+      margin: 32px 0;
+    }
+    .verse {
+      font-family: 'Amiri', 'Amiri Qur'an', 'Jameel Noori Nastaleeq', serif;
+      font-size: 22px;
+      line-height: 2.0;
+      color: var(--text);
+      margin: 24px 0;
+      display: inline-block;
+      direction: rtl;
+    }
+    .verse .verse-end {
+      color: var(--verse-end);
+      font-weight: bold;
+      font-size: 18px;
+      margin-left: 4px;
+    }
+    .verse:last-child {
+      margin-bottom: 0;
+    }
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+    }
+    .dark-mode .bottom-bar {
+      background: var(--surface-dark);
+      border-color: var(--border-dark);
+    }
+    .mini-player {
+      background: #F5F0E8;
+      padding: 12px 16px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+    .dark-mode .mini-player {
+      background: #2A3039;
+    }
+    .play-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex: 1;
+    }
+    .repeat-btn, .speed-btn {
+      padding: 6px 12px;
+      background: #F0F0F0;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dark-mode .repeat-btn, .dark-mode .speed-btn {
+      background: #353D47;
+      color: var(--text-light);
+    }
+    .repeat-btn.active, .speed-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+    .theme-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .theme-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .theme-btn-light { background: #FAF7F2; }
+    .theme-btn-dark { background: #121614; }
+    .theme-btn-sepia { background: #F5E9DC; }
+    .theme-btn:hover { transform: scale(1.1); }
+    .progress-wrapper {
+      flex: 1;
+      height: 8px;
+      background: #E0E0E0;
+      border-radius: 4px;
+      margin: 0 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 4px;
+      width: 50%;
+      transition: width 0.1s;
+    }
+    .time-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 11px;
+      color: #6B7B8C;
+    }
+    .bottom-controls {
+      display: flex;
+      gap: 16px;
+    }
+    .bottom-repeat, .bottom-speed {
+      padding: 6px 12px;
+      background: #F0F0F0;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    .dark-mode .bottom-repeat, .dark-mode .bottom-speed {
+      background: #353D47;
+      color: var(--text-light);
+    }
+    /* Audio Player Screen */
+    .audio-header {
+      text-align: center;
+      padding: 40px 20px 24px;
+    }
+    .audio-emblem {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 32px;
+      color: white;
+    }
+    .audio-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .audio-subtitle {
+      font-size: 13px;
+      color: #6B7B8C;
+    }
+    .player-controls {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 24px;
+      margin: 0 24px;
+    }
+    .dark-mode .player-controls {
+      background: var(--surface-dark);
+    }
+    .progress-display {
+      text-align: center;
+      margin: 24px 0;
+    }
+    .progress-bar-wrapper {
+      width: 80%;
+      height: 8px;
+      background: #E0E0E0;
+      border-radius: 4px;
+      margin: 0 auto 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 4px;
+      width: 65%;
+      transition: width 0.1s;
+    }
+    .time-stamps {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #6B7B8C;
+    }
+    .playback-controls {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 24px;
+    }
+    .control-btn {
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-size: 20px;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .control-btn:hover {
+      color: var(--secondary);
+    }
+    .repeat-speed {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .repeat-option, .speed-option {
+      padding: 6px 12px;
+      background: #F0F0F0;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dark-mode .repeat-option, .dark-mode .speed-option {
+      background: #353D47;
+      color: var(--text-light);
+    }
+    .repeat-option.active, .speed-option.active {
+      background: var(--primary);
+      color: white;
+    }
+    .sleep-timer {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 11px;
+      color: #6B7B8C;
+    }
+    /* Floating button */
+    .fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 56px;
+      height: 56px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(27, 94, 32, 0.3);
+      z-index: 100;
+      transition: transform 0.2s;
+    }
+    .fab:hover { transform: scale(1.1); }
+    /* Surah icon decoration */
+    .surah-decoration {
+      width: 24px;
+      height: 24px;
+      background: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='%231B5E20'%3E%3Cpath d='M12 2c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.575v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745-1.426-.118-1.426.118s-.389.739-.389.739t.793 1.066c4.763.54 16.133.54 16.133.54t3.176-4.797V1.811c0-4.796-3.192-6.943-7.538-7.952.596-.605.793-.875.793-.875t2.391-1.984V4.366c0 .304.222.435.433.26t.433-.258l2.788-2.788c.786-.719.089-1.693-.793-1.693-1.585 0-2.167 1.293-.793-1.693l2.789-2.788c.213-.258.026-.418-.26-.418-.282 0-.371.139-.38.364v2.277c0 2.436 1.485 3.807 5.002 5.278-1.138.327-2.357.197-3.208-.436a7.789 7.789 0 0 0-.467-1.378c-.216-1.053-.784-1.787-1.876-1.787-1.118 0-1.666.58-1.876 1.787a7.767 7.767 0 0 0-.466 1.378c-1.517 1.468-3.036 2.847-4.502 3.371z'/%3E%3C/svg%3E");
+      background-size: cover;
+      border: 2px solid var(--secondary);
+      border-radius: 6px;
+      margin-right: 8px;
+    }
+    .dark-mode .surah-decoration {
+      filter: invert(1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Islamic Pattern Background -->
+  <div class="pattern-bg"></div>
+
+  <!-- Floating Action Button -->
+  <div class="fab" onclick="showScreen(1)" title="العودة للشاشة الرئيسية">
+    ⏎
+  </div>
+
+  <!-- Screen 1: Home / Surah Index -->
+  <div id="screen1" class="screen">
+    <header class="header">
+      <h1 class="header-title">تلاوة قرآن كريم</h1>
+      <div class="greeting">صباح الخير</div>
+      <div class="search-container">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-box" placeholder="ابحث في القرآن الكريم..." id="searchInput">
+      </div>
+    </header>
+
+    <!-- Segmented Tabs -->
+    <div class="tab-buttons">
+      <button class="tab-btn active" onclick="filterSurahs('all')">سور</button>
+      <button class="tab-btn" onclick="filterSurahs('juz')">أجزاء</button>
+      <button class="tab-btn" onclick="filterSurahs('bookmarks')">محفوظات</button>
+    </div>
+
+    <!-- Continue Reading Card -->
+    <div class="continue-card" onclick="openSurah(1)">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      </div>
+      <div class="card-content">
+        <div class="card-title">متابعة القراءة</div>
+        <div class="card-subtitle">آخر قراءة: سورة الفاتحة - الصفحة ١</div>
+      </div>
+      <button class="resume-btn" onclick="event.stopPropagation(); openSurah(1)">استكمال</button>
+    </div>
+
+    <!-- Surah List -->
+    <div style="max-height: 500px; overflow-y: auto;">
+      <div class="surah-list">
+        <!-- Surah 1: Al-Fatiha -->
+        <div class="list-item selected" onclick="openSurah(1)" onmouseup="openSurah(1)">
+          <div class="badge">١</div>
+          <div class="surah-info">
+            <div class="surah-name">الفاتحة</div>
+            <div class="surah-details">٧ آيات - مككية</div>
+          </div>
+          <div class="audio-btn" onclick="event.stopPropagation(); playSurahAudio(1)">▶</div>
+        </div>
+
+        <!-- Surah 2: Al-Baqarah -->
+        <div class="list-item" onclick="openSurah(2)" onmouseup="openSurah(2)">
+          <div class="badge">٢</div>
+          <div class="surah-info">
+            <div class="surah-name">البقرة</div>
+            <div class="surah-details">٢٨٦ آيات - مككية</div>
+          </div>
+          <div class="audio-btn" onclick="event.stopPropagation(); playSurahAudio(2)">▶</div>
+        </div>
+
+        <!-- Surah 3: Al-Imran -->
+        <div class="list-item" onclick="openSurah(3)" onmouseup="openSurah(3)">
+          <div class="badge">٣</div>
+          <div class="surah-info">
+            <div class="surah-name">آل عمران</div>
+            <div class="surah-details">٢٠٠ آيات - مدنية</div>
+          </div>
+          <div class="audio-btn" onclick="event.stopPropagation(); playSurahAudio(3)">▶</div>
+        </div>
+
+        <!-- Surah 4: An-Nisa -->
+        <div class="list-item" onclick="openSurah(4)" onmouseup="openSurah(4)">
+          <div class="badge">٤</div>
+          <div class="surah-info">
+            <div class="surah-name">النساء</div>
+            <div class="surah-details">١٧٦ آيات - مدنية</div>
+          </div>
+          <div class="audio-btn" onclick="event.stopPropagation(); playSurahAudio(4)">▶</div>
+        </div>
+
+        <!-- Surah 5: Al-Ma'idah -->
+        <div class="list-item" onclick="openSurah(5)" onmouseup="openSurah(5)">
+          <div class="badge">٥</div>
+          <div class="surah-info">
+            <div class="surah-name">المائدة</div>
+            <div class="surah-details">١٢٠ آية - مدنية</div>
+          </div>
+          <div class="audio-btn" onclick="event.stopPropagation(); playSurahAudio(5)">▶</div>
+        </div>
+
+        <!-- Surah 6: Al-An'am -->
+        <div class="list-item" onclick="openSurah(6)" onmouseup="openSurah(6)">
+          <div class="badge">٦</div>
+          <div class="surah-info">
+            <div class="surah-name">الأنعام</div>
+            <div class="surah-details">١٦٥ آية - مككية</div>
+          </div>
+          <div class="audio-btn" onclick="event.stopPropagation(); playSurahAudio(6)">▶</div>
+        </div>
+
+        <!-- Surah 7: Al-A'raf -->
+        <div class="list-item" onclick="openSurah(7)" onmouseup="openSurah(7)">
+          <div class="badge">٧</div>
+          <div class="surah-info">
+            <div class="surah-name">الأعراف</div>
+            <div class="surah-details">٢٠٦ آيات - مككية</div>
+          </div>
+          <div class="audio-btn" onclick="event.stopPropagation(); playSurahAudio(7)">▶</div>
+        </div>
+
+        <!-- Surah 8: Al-Anfal -->
+        <div class="list-item" onclick="openSurah(8)" onmouseup="openSurah(8)">
+          <div class="badge">٨</div>
+          <div class="surah-info">
+            <div class="surah-name">الأنفال</div>
+            <div class="surah-details">٧٥ آية - مدنية</div>
+          </div>
+          <div class="audio-btn" onclick="event.stopPropagation(); playSurahAudio(8)">▶</div>
+        </div>
+
+        <!-- Surah 9: At-Tawbah -->
+        <div class="list-item" onclick="openSurah(9)" onmouseup="openSurah(9)">
+          <div class="badge">٩</div>
+          <div class="surah-info">
+            <div class="surah-name">التوبة</div>
+            <div class="surah-details">129 آية - مدنية</div>
+          </div>
+          <div class="audio-btn" onclick="event.stopPropagation(); playSurahAudio(9)">▶</div>
+        </div>
+
+        <!-- Surah 10: Yunus -->
+        <div class="list-item" onclick="openSurah(10)" onmouseup="openSurah(10)">
+          <div class="badge">١٠</div>
+          <div class="surah-info">
+            <div class="surah-name">يونس</div>
+            <div class="surah-details">109 آية - مككية</div>
+          </div>
+          <div class="audio-btn" onclick="event.stopPropagation(); playSurahAudio(10)">▶</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View All Juz Button -->
+    <div style="margin: 32px 0; text-align: center;">
+      <button style="width: 100%; padding: 12px; background: #F0F0F0; border: none; border-radius: 12px; font-size: 14px; color: var(--primary); cursor: pointer;">
+        عرض كل الأجزاء (٣٠)
+      </button>
+    </div>
+  </div>
+
+  <!-- Screen 2: Mushaf Reading -->
+  <div id="screen2" class="screen" style="display: none;">
+    <header class="mushaf-header">
+      <div>
+        <h1 class="surah-title">سورة البقرة</h1>
+        <div class="page-info">
+          <span class="page-number">الجزء ١ / ٣٠</span>
+          <span>صفحة <span id="pageNum">١</span></span>
+        </div>
+      </div>
+      <button class="bookmark-btn" id="bookmarkBtn" onclick="event.stopPropagation(); toggleBookmark()">☐</button>
+      <button class="play-top-btn" onclick="event.stopPropagation(); openAudioPlayer()">▶</button>
+    </header>
+
+    <!-- Quranic Text Area -->
+    <div class="mushaf-content">
+      <!-- Verse 1 -->
+      <div class="verse" onclick="openAudioAtVerse(1)">
+        بِسْمِ اللهِ الرَّحْمنِ الرَّحيمِ
+        <span class="verse-end">١</span>
+      </div>
+
+      <!-- Verse 2 -->
+      <div class="verse" onclick="openAudioAtVerse(2)">
+        الْحَمْدُ لِلَّهِ رَبِّ العالمينَ
+        <span class="verse-end">٢</span>
+      </div>
+
+      <!-- Verse 3 -->
+      <div class="verse" onclick="openAudioAtVerse(3)">
+        مَالِكِ يَوْمِ الدِّينِ
+        <span class="verse-end">٣</span>
+      </div>
+
+      <!-- Verse 4 -->
+      <div class="verse" onclick="openAudioAtVerse(4)">
+        إِياكَ نَصْبِرُ وَإياكَ نَسْتَعِينُ
+        <span class="verse-end">٤</span>
+      </div>
+
+      <!-- Verse 5 -->
+      <div class="verse" onclick="openAudioAtVerse(5)">
+        أَهْدِنَا الصِّرَاطَ المستَقِيمَ
+        <span class="verse-end">٥</span>
+      </div>
+
+      <!-- Verse 6 -->
+      <div class="verse" onclick="openAudioAtVerse(6)">
+        صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ
+        <span class="verse-end">٦</span>
+      </div>
+
+      <!-- Verse 7 -->
+      <div class="verse" onclick="openAudioAtVerse(7)">
+        غَيْرِ الْمَغْضوبِ عَلَيْهِمْ وَلَا الضَّالينَ
+        <span class="verse-end">٧</span>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="bottom-bar" id="bottomBar2">
+      <div class="mini-player">
+        <button class="play-btn" onclick="event.stopPropagation(); togglePlay()">▶</button>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button class="repeat-btn" onclick="event.stopPropagation(); setRepeat('off')">أوف</button>
+          <span style="color: #6B7B8C; font-size: 11px;">|</span>
+          <button class="speed-btn" onclick="event.stopPropagation(); setSpeed(1.0)">١.٠x</button>
+        </div>
+      </div>
+      <div class="bottom-controls">
+        <button class="bottom-repeat" onclick="event.stopPropagation(); setRepeat('verse')">تكرار آية</button>
+        <button class="bottom-speed" onclick="event.stopPropagation(); setSpeed(1.25)">١.٢٥x</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Audio Player -->
+  <div id="screen3" class="screen" style="display: none;">
+    <div class="audio-header">
+      <div class="audio-emblem">
+        📖
+      </div>
+      <div>
+        <div class="audio-name">شيخ Mohamed Siddiq Al-Minshawi</div>
+        <div class="audio-subtitle">المصحف المرتل - بدون إنترنت</div>
+      </div>
+    </div>
+
+    <!-- Progress Display -->
+    <div class="progress-display">
+      <div class="progress-bar-wrapper">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="time-stamps">
+        <span id="elapsedTime">٠٠:٠٠</span>
+        <span id="remainingTime">٣٠:٠٠</span>
+      </div>
+    </div>
+
+    <!-- Playback Controls -->
+    <div class="playback-controls">
+      <button class="control-btn" onclick="prevSurah()">◀◀</button>
+      <button class="control-btn" onclick="togglePlayPause()">❚❚</button>
+      <button class="control-btn" onclick="nextSurah()">▶▶</button>
+    </div>
+
+    <!-- Repeat and Speed Controls -->
+    <div class="repeat-speed">
+      <div style="background: var(--primary); color: white; padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;">أوف</div>
+      <span style="margin: 0 8px;">|</span>
+      <button class="speed-option" onclick="setSpeed(1.0)">١.٠x</button>
+      <button class="speed-option active" onclick="setSpeed(1.25)">١.٢٥x</button>
+      <span style="margin: 0 8px;">|</span>
+      <button class="repeat-option" onclick="setRepeat('verse')">تكرار آية</button>
+      <button class="repeat-option" onclick="setRepeat('surah')">تكرار سورة</button>
+    </div>
+
+    <!-- Sleep Timer -->
+    <div class="sleep-timer">
+      🌙Sleep Timer: 30 دقيقة
+    </div>
+
+    <!-- Bottom Mini Player -->
+    <div style="position: fixed; bottom: 24px; left: 24px; right: 24px; background: var(--surface);
+                border-radius: 20px; padding: 16px 24px; border-top: 1px solid var(--border);
+                display: flex; justify-content: space-between; align-items; z-index: 100;
+                backdrop-filter: blur(10px);">
+      <div style="flex: 1; display: flex; align-items: center; gap: 12px; background: #F5F0E8;
+                  padding: 8px 16px; border-radius: 16px;">
+        <button class="play-btn" style="width: 40px; height: 40px;">▶</button>
+        <div style="flex: 1; min-width: 0;">
+          <span style="color: var(--primary); font-weight: 600; flex: 1;">آخر آية: ١:١</span>
+          <span style="color: #6B7B8C; font-size: 11px;">الجزء ١</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 24px; align-items: center;">
+        <button class="repeat-btn" style="padding: 4px 8px; font-size: 10px;">أوف</button>
+        <button class="speed-btn" style="padding: 4px 8px; font-size: 10px;">١.٠x</button>
+        <span style="color: #6B7B8C; font-size: 11px;">|</span>
+        <button style="width: 32px; height: 32px; background: #E8DFD1; border: none; border-radius: 50%; display: flex;
+                     align-items: center; justify-content: center; color: #1E2421; font-size: 14px;">⚙️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Buttons -->
+  <div style="margin: 32px 0; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+    <button onclick="showScreen(1)" style="padding: 12px 24px; background: var(--primary); color: white; border: none; border-radius: 24px; font-size: 14px;">
+      شاشة المنزل
+    </button>
+    <button onclick="showScreen(2)" style="padding: 12px 24px; background: transparent; color: var(--primary); border: 2px solid var(--primary); border-radius: 24px; font-size: 14px;">
+      قراءة المصحف
+    </button>
+    <button onclick="showScreen(3)" style="padding: 12px 24px; background: transparent; color: var(--primary); border: 2px solid var(--primary); border-radius: 24px; font-size: 14px;">
+      مشغل الصوت
+    </button>
+  </div>
+
+  <script>
+    // State management
+    let currentScreen = 1;
+    let currentSurah = 1;
+    let currentVerse = 1;
+    let isPlaying = false;
+    let repeatMode = 'off';
+    let playbackSpeed = 1.0;
+
+    // Screen navigation
+    function showScreen(num) {
+      currentScreen = num;
+      document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+      document.getElementById('screen' + num).style.display = 'block';
+
+      // Update floating button state
+      document.querySelectorAll('.fab').forEach(fab => {
+        if (parseInt(fab.onclick.toString().match(/showScreen\((\d+)\)/)[1]) === num) {
+          fab.style.background = num === 1 ? 'var(--primary)' : 'transparent';
+        }
+      });
+    }
+
+    // Filter surahs
+    function filterSurahs(filter) {
+      const items = document.querySelectorAll('.list-item');
+      items.forEach((item, i) => {
+        if (filter === 'all' || filter === 'juz' || filter === 'bookmarks') {
+          item.style.display = 'flex';
+        } else {
+          item.style.display = i < 3 ? 'flex' : 'none';
+        }
+      });
+    }
+
+    // Surah operations
+    function openSurah(surahNum) {
+      currentSurah = surahNum;
+      currentVerse = 1;
+      showScreen(2);
+      updateSurahTitle(surahNum);
+      document.getElementById('pageNum').textContent = Math.ceil(surahNum / 20) || 1;
+
+      // Update selection state
+      document.querySelectorAll('.list-item').forEach(item => {
+        item.classList.toggle('selected', parseInt(item.querySelector('.badge').textContent) === surahNum);
+      });
+    }
+
+    function updateSurahTitle(surahNum) {
+      const surahNames = ['الفاتحة', 'البقرة', 'آل عمران', 'النساء', 'المائدة', 'الأنعام', 'الأعراف', 'الأنفال', 'التوبة', 'يونس'];
+      document.querySelector('.surah-title').textContent = surahNames[surahNum - 1] || 'سور';
+    }
+
+    // Bookmark toggle
+    function toggleBookmark() {
+      const btn = document.getElementById('bookmarkBtn');
+      btn.classList.toggle('bookmarked');
+      btn.textContent = btn.classList.contains('bookmarked') ? '✓' : '☐';
+    }
+
+    // Audio player operations
+    function openAudioPlayer() {
+      showScreen(3);
+      updatePlayerState();
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      updatePlayerState();
+    }
+
+    function updatePlayerState() {
+      const playBtn = document.querySelector('#screen3 .play-btn');
+      if (isPlaying) {
+        playBtn.textContent = '❚❚';
+      } else {
+        playBtn.textContent = '▶';
+      }
+    }
+
+    function setRepeat(mode) {
+      repeatMode = mode;
+      document.querySelectorAll('.repeat-btn, .bottom-repeat, .repeat-option').forEach(btn => {
+        btn.style.background = mode === 'off' ? '#F0F0F0' : 'var(--primary)';
+        btn.style.color = mode === 'off' ? '#1E2421' : 'white';
+      });
+      document.querySelectorAll('.repeat-btn, .bottom-repeat').forEach(btn => {
+        btn.style.background = btn.classList.contains('active') ? 'var(--primary)' : '#F0F0F0';
+      });
+    }
+
+    function setSpeed(speed) {
+      playbackSpeed = speed;
+      document.querySelectorAll('.speed-btn, .speed-option').forEach(btn => {
+        btn.style.background = '#F0F0F0';
+        btn.style.color = '#1E2421';
+      });
+      const activeBtn = document.querySelector(`.speed-option[onclick*="${speed}"]`);
+      if (activeBtn) {
+        activeBtn.style.background = 'var(--primary)';
+        activeBtn.style.color = 'white';
+      }
+      const speedDisplay = document.querySelector('.speed-btn');
+      if (speedDisplay) speedDisplay.textContent = speed + 'x';
+    }
+
+    // Floating button click
+    document.querySelector('.fab').onclick = function(e) {
+      e.stopPropagation();
+      showScreen(1);
+    };
+
+    // Keyboard navigation support
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        showScreen(1);
+      }
+    });
+
+    // Initialize
+    showScreen(1);
+  </script>
+
+</body>
+</html>
