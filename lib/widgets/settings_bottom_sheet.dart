@@ -129,9 +129,11 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
+              _buildThemeChoiceChip("تلقائي", "system", theme),
               _buildThemeChoiceChip("فاتح", "light", theme),
               _buildThemeChoiceChip("داكن", "dark", theme),
               _buildThemeChoiceChip("سيبيا (ورقي)", "sepia", theme),

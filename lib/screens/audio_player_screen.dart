@@ -146,9 +146,13 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: QuranTheme.mushafPaperBackground,
+                              color: theme.brightness == Brightness.dark
+                                  ? theme.colorScheme.surface
+                                  : QuranTheme.mushafPaperBackground,
                               border: Border.all(
-                                color: QuranTheme.secondaryGold,
+                                color: theme.brightness == Brightness.dark
+                                    ? QuranTheme.warmGold
+                                    : QuranTheme.secondaryGold,
                                 width: 3,
                               ),
                               boxShadow: [

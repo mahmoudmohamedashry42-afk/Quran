@@ -16,8 +16,8 @@ String toArabicIndicDigits(int number) {
   return result;
 }
 
-/// Ornate inline Mushaf verse-number medallion (e.g., ٩٨, ٩٩, ١٠٠) designed
-/// to sit inline with Uthmanic text via [WidgetSpan].
+/// Ornate inline Medina Mushaf verse-number medallion (e.g., ٩٨, ٩٩, ١٠٠)
+/// designed to sit inline with Uthmanic text via [WidgetSpan].
 class MushafVerseMarker extends StatelessWidget {
   final int verseNumber;
   final double fontSize;
@@ -42,36 +42,50 @@ class MushafVerseMarker extends StatelessWidget {
   Widget build(BuildContext context) {
     final arabicDigits = toArabicIndicDigits(verseNumber);
     final digitCount = arabicDigits.length;
-    final diameter = fontSize * (digitCount >= 3 ? 1.48 : 1.32);
+    final diameter = fontSize * (digitCount >= 3 ? 1.48 : 1.34);
 
     final Color ringColor;
     final Color fillColor;
+    final Color innerCircleColor;
+    final Color dotColor;
     final Color textColor;
 
     if (isPlaying) {
-      ringColor = QuranTheme.primaryEmerald;
+      ringColor = QuranTheme.secondaryGold;
       fillColor = QuranTheme.primaryEmerald;
-      textColor = QuranTheme.mushafPaperBackground;
+      innerCircleColor = QuranTheme.primaryEmerald;
+      dotColor = QuranTheme.secondaryGold;
+      textColor = Colors.white;
     } else if (isBookmarked) {
-      ringColor = QuranTheme.mushafCrimson;
-      fillColor = QuranTheme.mushafCrimson.withValues(alpha: 0.14);
-      textColor = QuranTheme.mushafCrimson;
+      ringColor = QuranTheme.secondaryGold;
+      fillColor = QuranTheme.mushafCrimson;
+      innerCircleColor = QuranTheme.mushafCrimson;
+      dotColor = QuranTheme.secondaryGold;
+      textColor = Colors.white;
     } else if (isSelected) {
       ringColor = QuranTheme.primaryEmerald;
       fillColor = QuranTheme.primaryEmerald.withValues(alpha: 0.15);
+      innerCircleColor = isDark
+          ? QuranTheme.mushafDarkPaper
+          : QuranTheme.mushafPaperBackground;
+      dotColor = QuranTheme.primaryEmerald;
       textColor = QuranTheme.primaryEmerald;
     } else {
       ringColor = isDark
-          ? QuranTheme.warmGold.withValues(alpha: 0.85)
-          : const Color(0xFFA67C37);
+          ? QuranTheme.warmGold
+          : const Color(0xFF9E7738); // Warm Medina gold
       fillColor = isDark
-          ? QuranTheme.warmGold.withValues(alpha: 0.12)
-          : const Color(0xFFF3E7CE);
-      textColor = isDark ? QuranTheme.mushafDarkInk : QuranTheme.mushafInk;
+          ? const Color(0xFF2E241A)
+          : const Color(0xFF4A3423); // Dark umber rosette background
+      innerCircleColor = isDark
+          ? QuranTheme.mushafDarkPaper
+          : const Color(0xFFFAF4E8); // Cream parchment inner medallion
+      dotColor = isDark ? QuranTheme.warmGold : const Color(0xFFC5A059);
+      textColor = isDark ? QuranTheme.mushafDarkInk : const Color(0xFF1E1E1E);
     }
 
     final badge = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3.0),
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
       child: SizedBox(
         width: diameter,
         height: diameter,
@@ -79,6 +93,9 @@ class MushafVerseMarker extends StatelessWidget {
           painter: _VerseRosettePainter(
             ringColor: ringColor,
             fillColor: fillColor,
+            innerCircleColor: innerCircleColor,
+            dotColor: dotColor,
+            isDark: isDark,
           ),
           child: Center(
             child: Padding(
@@ -112,35 +129,32 @@ class MushafVerseMarker extends StatelessWidget {
 class _VerseRosettePainter extends CustomPainter {
   final Color ringColor;
   final Color fillColor;
+  final Color innerCircleColor;
+  final Color dotColor;
+  final bool isDark;
 
   const _VerseRosettePainter({
     required this.ringColor,
     required this.fillColor,
+    required this.innerCircleColor,
+    required this.dotColor,
+    required this.isDark,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final outerRadius = math.min(size.width, size.height) / 2 - 1.0;
-    final innerRadius = outerRadius * 0.74;
+    final outerRadius = math.min(size.width, size.height) / 2 - 1.2;
+    final innerRadius = outerRadius * 0.72;
 
-    final fillPaint = Paint()
-      ..color = fillColor
-      ..style = PaintingStyle.fill;
-
-    final strokePaint = Paint()
-      ..color = ringColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.15;
-
-    // 8-point scalloped rosette star path
+    // 1. Draw outer 8-lobed scalloped rosette background & fill
     final rosettePath = Path();
     const lobes = 8;
     const steps = lobes * 4;
     for (var i = 0; i <= steps; i++) {
       final angle = (i / steps) * 2 * math.pi - math.pi / 2;
       final wave = (math.cos(i / steps * lobes * 2 * math.pi) + 1) * 0.5;
-      final r = outerRadius * (0.86 + 0.14 * wave);
+      final r = outerRadius * (0.84 + 0.16 * wave);
       final point = Offset(
         center.dx + r * math.cos(angle),
         center.dy + r * math.sin(angle),
@@ -153,21 +167,73 @@ class _VerseRosettePainter extends CustomPainter {
     }
     rosettePath.close();
 
-    canvas.drawPath(rosettePath, fillPaint);
-    canvas.drawPath(rosettePath, strokePaint);
+    // Fill rosette background
+    canvas.drawPath(
+      rosettePath,
+      Paint()
+        ..color = fillColor
+        ..style = PaintingStyle.fill,
+    );
+
+    // Draw outer stroke ring
+    canvas.drawPath(
+      rosettePath,
+      Paint()
+        ..color = ringColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.3,
+    );
+
+    // 2. Draw 8 petal tip decorative dots
+    final dotPaint = Paint()
+      ..color = dotColor
+      ..style = PaintingStyle.fill;
+    final dotRadius = outerRadius * 0.075;
+
+    for (var i = 0; i < lobes; i++) {
+      final angle = (i / lobes) * 2 * math.pi - math.pi / 2;
+      final dotPos = Offset(
+        center.dx + outerRadius * 0.98 * math.cos(angle),
+        center.dy + outerRadius * 0.98 * math.sin(angle),
+      );
+      canvas.drawCircle(dotPos, dotRadius, dotPaint);
+    }
+
+    // 3. Draw inner medallion circle fill & gold border
     canvas.drawCircle(
       center,
       innerRadius,
       Paint()
-        ..color = ringColor.withValues(alpha: 0.45)
+        ..color = innerCircleColor
+        ..style = PaintingStyle.fill,
+    );
+
+    canvas.drawCircle(
+      center,
+      innerRadius,
+      Paint()
+        ..color = ringColor
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.7,
+        ..strokeWidth = 1.0,
+    );
+
+    canvas.drawCircle(
+      center,
+      innerRadius * 0.88,
+      Paint()
+        ..color = ringColor.withValues(alpha: 0.35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.5,
     );
   }
 
   @override
   bool shouldRepaint(covariant _VerseRosettePainter oldDelegate) =>
-      oldDelegate.ringColor != ringColor || oldDelegate.fillColor != fillColor;
+      oldDelegate.ringColor != ringColor ||
+      oldDelegate.fillColor != fillColor ||
+      oldDelegate.innerCircleColor != innerCircleColor ||
+      oldDelegate.dotColor != dotColor ||
+      oldDelegate.isDark != isDark;
 }
 
 /// Ornamental Surah header banner modeled after traditional printed Mushaf pages.

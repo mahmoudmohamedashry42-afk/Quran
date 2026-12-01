@@ -19,6 +19,7 @@ dependencies:
   dio: ^5.11.1
   audio_service: ^0.18.19
   permission_handler: ^13.0.2
+  pdfx: ^2.11.1
 
 dev_dependencies:
   flutter_test:
@@ -31,6 +32,7 @@ flutter:
   assets:
     - assets/data/
     - assets/images/
+    - assets/quran/
 
   fonts:
     - family: Amiri

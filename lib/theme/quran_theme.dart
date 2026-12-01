@@ -12,9 +12,9 @@ class QuranTheme {
   static const Color darkBackground = Color(0xFF121614);
   static const Color darkSurface = Color(0xFF1A222A);
   static const Color softEmerald = Color(0xFF2E7D32);
-  static const Color warmGold = Color(0xFFE8DFD1);
+  static const Color warmGold = Color(0xFFD4AF37);
   static const Color textLight = Color(0xFFF5F0E8);
-  static const Color borderDark = Color(0xFF37474F);
+  static const Color borderDark = Color(0xFF2C3840);
 
   static const Color sepiaBackground = Color(0xFFF4ECD8);
   static const Color sepiaSurface = Color(0xFFFBF6EA);
@@ -45,6 +45,11 @@ class QuranTheme {
       outline: borderLight,
     ),
     fontFamily: 'Tajawal',
+    appBarTheme: const AppBarTheme(
+      backgroundColor: lightBackground,
+      foregroundColor: textDark,
+      elevation: 0,
+    ),
   );
 
   static ThemeData sepiaTheme = ThemeData(
@@ -62,6 +67,11 @@ class QuranTheme {
       outline: sepiaBorder,
     ),
     fontFamily: 'Tajawal',
+    appBarTheme: const AppBarTheme(
+      backgroundColor: sepiaBackground,
+      foregroundColor: sepiaText,
+      elevation: 0,
+    ),
   );
 
   static ThemeData darkTheme = ThemeData(
@@ -74,10 +84,19 @@ class QuranTheme {
       secondary: warmGold,
       surface: darkSurface,
       onPrimary: Colors.white,
-      onSecondary: textDark,
+      onSecondary: Colors.white,
       onSurface: textLight,
       outline: borderDark,
     ),
     fontFamily: 'Tajawal',
+    appBarTheme: const AppBarTheme(
+      backgroundColor: darkBackground,
+      foregroundColor: textLight,
+      elevation: 0,
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: darkSurface,
+      modalBackgroundColor: darkSurface,
+    ),
   );
 }

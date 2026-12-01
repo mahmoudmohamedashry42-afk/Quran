@@ -555,139 +555,69 @@ class _MushafScreenState extends State<MushafScreen> {
       );
     }
 
-    final firstVerse = pageVerses.first;
-    final pageSurah = quranService.getSurahByNumber(firstVerse.surahNumber);
+    final topBarClearance = _barsVisible ? 56.0 : 12.0;
+    final bottomBarClearance = _barsVisible ? 68.0 : 16.0;
     final sections = _groupVersesBySurah(pageVerses, quranService);
-    final topBarClearance = _barsVisible ? 64.0 : 8.0;
-    final bottomBarClearance = _barsVisible ? 76.0 : 12.0;
+    final playingAudioVerse = (QuranAudioController.instance.isPlaying &&
+            QuranAudioController.instance.playingVerseNumber != null)
+        ? QuranAudioController.instance.playingVerseNumber
+        : null;
+    final playingAudioSurahNumber =
+        QuranAudioController.instance.currentSurah?.number;
 
     return Container(
       color: paperColor,
-      padding: EdgeInsets.fromLTRB(
-        10,
-        topBarClearance,
-        10,
-        bottomBarClearance,
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDark ? paperColor : QuranTheme.mushafPaperCream,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: frameColor, width: 1.1),
-        ),
-        padding: const EdgeInsets.all(3),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: frameColor.withValues(alpha: 0.45),
-              width: 0.6,
-            ),
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            topBarClearance,
+            16,
+            bottomBarClearance,
           ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Subtle printed-Mushaf running header (Surah name & Juz)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 8, 14, 2),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'الجزء ${toArabicIndicDigits(firstVerse.juz)}',
-                      style: TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: 12,
-                        color: inkColor.withValues(alpha: 0.6),
-                      ),
-                    ),
-                    Text(
-                      pageSurah?.nameUthmani ??
-                          'سُورَةُ ${widget.surah.nameArabic}',
-                      style: TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: inkColor.withValues(alpha: 0.72),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Divider(
-                height: 6,
-                thickness: 0.5,
-                indent: 14,
-                endIndent: 14,
-                color: frameColor.withValues(alpha: 0.45),
-              ),
-
-              // Main Uthmanic Mushaf text sheet
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
+              for (final section in sections) ...[
+                if (section.startsSurah && section.surah != null)
+                  MushafSurahHeader(
+                    surah: section.surah!,
+                    fontSize: widget.fontSize,
+                    isDark: isDark,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final section in sections) ...[
-                        if (section.startsSurah && section.surah != null)
-                          MushafSurahHeader(
-                            surah: section.surah!,
-                            fontSize: widget.fontSize,
-                            isDark: isDark,
-                          ),
-                        MushafContinuousTextBlock(
-                          verses: section.verses,
-                          fontSize: widget.fontSize,
-                          useUthmanicScript: widget.useUthmanicScript,
-                          textColor: inkColor,
-                          highlightColor: QuranTheme.mushafCrimson,
-                          isDark: isDark,
-                          activeVerseNumber: _activeVerseNumber,
-                          activeSurahNumber: _activeSurahNumber,
-                          playingVerseNumber:
-                              (QuranAudioController.instance.isPlaying &&
-                                      QuranAudioController
-                                              .instance.currentSurah?.number ==
-                                          section.surahNumber)
-                                  ? QuranAudioController
-                                      .instance.playingVerseNumber
-                                  : null,
-                          bookmarkedVerseNumbers: {
-                            for (final v in section.verses)
-                              if (prefsService.isVerseBookmarked(
-                                v.surahNumber,
-                                v.numberInSurah,
-                              ))
-                                v.numberInSurah,
-                          },
-                          highlightedWords: widget.highlightedWords,
-                          highlightPauseMarks: widget.highlightPauseMarks,
-                          onVerseTap: _onVerseTapped,
-                          onVerseMarkerTap: _onVerseTapped,
-                        ),
-                        const SizedBox(height: 10),
-                      ],
-                    ],
-                  ),
+                MushafContinuousTextBlock(
+                  verses: section.verses,
+                  fontSize: widget.fontSize,
+                  useUthmanicScript: widget.useUthmanicScript,
+                  textColor: inkColor,
+                  highlightColor: QuranTheme.mushafCrimson,
+                  isDark: isDark,
+                  activeVerseNumber: _activeVerseNumber,
+                  activeSurahNumber: _activeSurahNumber,
+                  playingVerseNumber:
+                      playingAudioSurahNumber == section.surahNumber
+                          ? playingAudioVerse
+                          : null,
+                  bookmarkedVerseNumbers: {
+                    for (final v in section.verses)
+                      if (prefsService.isVerseBookmarked(
+                        v.surahNumber,
+                        v.numberInSurah,
+                      ))
+                        v.numberInSurah,
+                  },
+                  highlightedWords: widget.highlightedWords,
+                  highlightPauseMarks: widget.highlightPauseMarks,
+                  onVerseTap: _onVerseTapped,
+                  onVerseMarkerTap: _onVerseTapped,
                 ),
-              ),
-
-              // Printed-Mushaf centered Arabic-Indic page footer
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6, top: 2),
-                child: Text(
-                  toArabicIndicDigits(pageNumber),
-                  style: TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: inkColor.withValues(alpha: 0.65),
-                  ),
-                ),
-              ),
+                const SizedBox(height: 12),
+              ],
             ],
           ),
         ),

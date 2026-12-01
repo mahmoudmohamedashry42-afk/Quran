@@ -19,33 +19,64 @@ class MushafTextHelper {
   );
 
   /// Uthmanic Sajda mark (`۩`) and optional pause/stop marks (`ۖ ۗ ۘ ۚ ۛ ۜ`).
-  static final RegExp sajdaMarkRegex = RegExp(r'[\u06E9]');
+  static final RegExp sajdaMarkRegex = RegExp(r'\u06E9');
   static final RegExp pauseMarkRegex = RegExp(r'[\u06D6-\u06DC\u06E9]');
+
+  /// Divine reference words highlighted in deep crimson red (#C62828) as in traditional Tajweed Mushafs.
+  static const Set<String> defaultDivineHighlightWords = {
+    'الله',
+    'رب',
+    'ربي',
+    'ربه',
+    'ربك',
+    'ربهم',
+    'ربنا',
+    'إله',
+    'إلهكم',
+    'إلهي',
+  };
 
   /// Returns display-ready text for [verse], removing the prepended Bismillah
   /// from verse 1 of surahs 2..114 (excluding Surah 9) when the centered
-  /// Bismillah header is rendered above the surah.
+  /// Bismillah header is rendered above the surah, and normalizing internal spacing.
   static String formatVerseDisplayText(
     Verse verse, {
     required bool useUthmanicScript,
   }) {
     final raw = verse.getText(uthmani: useUthmanicScript).trim();
-    if (verse.numberInSurah != 1 ||
-        verse.surahNumber == 1 ||
-        verse.surahNumber == 9) {
-      return raw;
+    String cleaned;
+    if (verse.numberInSurah == 1 &&
+        verse.surahNumber != 1 &&
+        verse.surahNumber != 9) {
+      final stripped = useUthmanicScript
+          ? raw.replaceFirst(_leadingBismillahUthmani, '')
+          : raw.replaceFirst(_leadingBismillahPlain, '');
+      cleaned = stripped.trim().isEmpty ? raw : stripped.trim();
+    } else {
+      cleaned = raw;
     }
+    cleaned = cleaned.replaceAll(RegExp(r'\s+'), ' ').trim();
 
-    final stripped = useUthmanicScript
-        ? raw.replaceFirst(_leadingBismillahUthmani, '')
-        : raw.replaceFirst(_leadingBismillahPlain, '');
-    return stripped.trim().isEmpty ? raw : stripped.trim();
+    if (useUthmanicScript && cleaned.contains('إِبْرَٰهِۦم')) {
+      if (verse.surahNumber == 2) {
+        cleaned = cleaned
+            .replaceAll('إِبْرَٰهِۦمَ', 'إِبْرَٰهَٰـمَ')
+            .replaceAll('إِبْرَٰهِۦمُ', 'إِبْرَٰهَٰـمُ')
+            .replaceAll('إِبْرَٰهِۦمِ', 'إِبْرَٰهَٰـمِ');
+      } else {
+        cleaned = cleaned
+            .replaceAll('إِبْرَٰهِۦمَ', 'إِبْرَٰهِيمَ')
+            .replaceAll('إِبْرَٰهِۦمُ', 'إِبْرَٰهِيمُ')
+            .replaceAll('إِبْرَٰهِۦمِ', 'إِبْرَٰهِيمِ');
+      }
+    }
+    return cleaned;
   }
 
   /// Builds [TextSpan]s for a single [verseText] at whole-word boundaries so
   /// Arabic diacritics and ligatures remain intact, highlighting any word in
   /// [normalizedHighlightWords] or any Uthmanic sajda/pause mark in
-  /// [highlightColor] (`#B71C1C` by default).
+  /// [highlightColor] (`#C62828` by default).
   static List<InlineSpan> buildHighlightedVerseSpans({
     required String verseText,
     required TextStyle baseStyle,
@@ -57,9 +88,9 @@ class MushafTextHelper {
     GestureRecognizer? recognizer,
   }) {
     final Color? verseBg = isPlayingVerse
-        ? QuranTheme.secondaryGold.withValues(alpha: 0.28)
+        ? const Color(0xFFFDE047).withValues(alpha: 0.38)
         : isSelectedVerse
-            ? QuranTheme.primaryEmerald.withValues(alpha: 0.09)
+            ? QuranTheme.primaryEmerald.withValues(alpha: 0.12)
             : null;
     final effectiveBase =
         verseBg != null ? baseStyle.copyWith(backgroundColor: verseBg) : baseStyle;
@@ -154,7 +185,7 @@ class MushafContinuousTextBlock extends StatefulWidget {
     required this.fontSize,
     required this.useUthmanicScript,
     required this.textColor,
-    this.highlightColor = QuranTheme.mushafCrimson,
+    this.highlightColor = const Color(0xFFC62828),
     this.isDark = false,
     required this.activeVerseNumber,
     required this.activeSurahNumber,
@@ -214,15 +245,15 @@ class _MushafContinuousTextBlockState extends State<MushafContinuousTextBlock> {
 
   @override
   Widget build(BuildContext context) {
-    final normalizedHighlights = widget.highlightedWords
-        .map(QuranDataService.normalizeArabic)
-        .where((w) => w.isNotEmpty)
-        .toSet();
+    final normalizedHighlights = {
+      ...MushafTextHelper.defaultDivineHighlightWords,
+      ...widget.highlightedWords.map(QuranDataService.normalizeArabic),
+    }.where((w) => w.isNotEmpty).toSet();
 
     final baseStyle = TextStyle(
       fontFamily: 'Amiri',
       fontSize: widget.fontSize,
-      height: 2.05,
+      height: 2.1,
       color: widget.textColor,
       wordSpacing: 1.5,
     );
