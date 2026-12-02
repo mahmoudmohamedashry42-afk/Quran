@@ -130,13 +130,31 @@ class _QuranAppState extends State<QuranApp> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => SettingsBottomSheet(
-        currentFontSize: _prefsService.fontSize,
-        onFontSizeChanged: _prefsService.setFontSize,
-        currentThemeMode: _prefsService.themeMode,
-        onThemeModeChanged: _prefsService.setThemeMode,
-        useUthmanicScript: _prefsService.useUthmanicScript,
-        onUthmanicScriptChanged: _prefsService.setUseUthmanicScript,
+      isScrollControlled: true,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: SingleChildScrollView(
+          child: SettingsBottomSheet(
+            currentFontSize: _prefsService.fontSize,
+            onFontSizeChanged: _prefsService.setFontSize,
+            currentThemeMode: _prefsService.themeMode,
+            onThemeModeChanged: _prefsService.setThemeMode,
+            useUthmanicScript: _prefsService.useUthmanicScript,
+            onUthmanicScriptChanged: _prefsService.setUseUthmanicScript,
+            currentSpeed: _prefsService.audioSpeed,
+            onSpeedChanged: (speed) async {
+              await _prefsService.setAudioSpeed(speed);
+              await QuranAudioController.instance.setSpeed(speed);
+            },
+            currentRepeatMode: _prefsService.repeatMode,
+            onRepeatModeChanged: (mode) async {
+              await _prefsService.setRepeatMode(mode);
+              await QuranAudioController.instance.setRepeatMode(mode);
+            },
+          ),
+        ),
       ),
     );
   }

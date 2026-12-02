@@ -3,16 +3,14 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/bookmark.dart';
-import '../models/reading_position.dart';
-import '../models/surah.dart';
-import '../models/verse.dart';
+import '../models/quran_models.dart';
 import 'sqlite_quran_service.dart';
 
 /// Offline persistence service backed by [SharedPreferences] for:
 /// - Last read position (surah, verse, Mushaf page)
 /// - Surah and verse bookmarks
 /// - Reading appearance settings (font size, theme mode, Uthmanic script)
+/// - Audio playback settings (speed, repeat mode)
 class ReadingPreferencesService extends ChangeNotifier {
   ReadingPreferencesService._();
 
@@ -24,6 +22,8 @@ class ReadingPreferencesService extends ChangeNotifier {
   static const String _fontSizeKey = 'quran_font_size_v1';
   static const String _themeModeKey = 'quran_theme_mode_v1';
   static const String _useUthmanicKey = 'quran_use_uthmanic_v1';
+  static const String _audioSpeedKey = 'quran_audio_speed_v1';
+  static const String _repeatModeKey = 'quran_repeat_mode_v1';
 
   SharedPreferences? _prefs;
   ReadingPosition _lastReadPosition = ReadingPosition.initial();
@@ -32,6 +32,8 @@ class ReadingPreferencesService extends ChangeNotifier {
   double _fontSize = 22.0;
   String _themeMode = 'system';
   bool _useUthmanicScript = true;
+  double _audioSpeed = 1.0;
+  RepeatModeOption _repeatMode = RepeatModeOption.off;
   bool _isInitialized = false;
 
   bool get isInitialized => _isInitialized;
@@ -40,6 +42,8 @@ class ReadingPreferencesService extends ChangeNotifier {
   double get fontSize => _fontSize;
   String get themeMode => _themeMode;
   bool get useUthmanicScript => _useUthmanicScript;
+  double get audioSpeed => _audioSpeed;
+  RepeatModeOption get repeatMode => _repeatMode;
 
   /// Loads persisted reading state into memory. Safe to call multiple times.
   Future<void> init({bool forceReload = false}) async {
@@ -93,10 +97,15 @@ class ReadingPreferencesService extends ChangeNotifier {
       _bookmarkIds.clear();
     }
 
-    // Appearance settings
+    // Appearance & Audio settings
     _fontSize = (prefs.getDouble(_fontSizeKey) ?? 22.0).clamp(16.0, 36.0);
     _themeMode = prefs.getString(_themeModeKey) ?? 'system';
     _useUthmanicScript = prefs.getBool(_useUthmanicKey) ?? true;
+    _audioSpeed = (prefs.getDouble(_audioSpeedKey) ?? 1.0).clamp(0.5, 2.5);
+    final repeatIndex = prefs.getInt(_repeatModeKey) ?? 0;
+    _repeatMode = (repeatIndex >= 0 && repeatIndex < RepeatModeOption.values.length)
+        ? RepeatModeOption.values[repeatIndex]
+        : RepeatModeOption.off;
   }
 
   Future<SharedPreferences> _ensurePrefs() async {
@@ -237,6 +246,20 @@ class ReadingPreferencesService extends ChangeNotifier {
     await prefs.setBool(_useUthmanicKey, value);
   }
 
+  Future<void> setAudioSpeed(double speed) async {
+    _audioSpeed = speed.clamp(0.5, 2.5);
+    notifyListeners();
+    final prefs = await _ensurePrefs();
+    await prefs.setDouble(_audioSpeedKey, _audioSpeed);
+  }
+
+  Future<void> setRepeatMode(RepeatModeOption mode) async {
+    _repeatMode = mode;
+    notifyListeners();
+    final prefs = await _ensurePrefs();
+    await prefs.setInt(_repeatModeKey, mode.index);
+  }
+
   /// Resets in-memory state for unit tests.
   @visibleForTesting
   void resetForTesting() {
@@ -247,6 +270,8 @@ class ReadingPreferencesService extends ChangeNotifier {
     _fontSize = 22.0;
     _themeMode = 'system';
     _useUthmanicScript = true;
+    _audioSpeed = 1.0;
+    _repeatMode = RepeatModeOption.off;
     _isInitialized = false;
   }
 }

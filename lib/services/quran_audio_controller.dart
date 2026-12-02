@@ -9,22 +9,14 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import '../models/surah.dart';
-import '../models/verse.dart';
-import '../models/verse_timing.dart';
+import '../models/quran_models.dart';
 import '../widgets/mushaf_verse_marker.dart';
 import 'asset_audio_service.dart';
 import 'local_audio_path_service.dart';
 import 'quran_audio_handler.dart';
 import 'quran_data_service.dart';
+import 'reading_preferences_service.dart';
 import 'verse_timing_service.dart';
-
-/// Supported repeat modes for surah and verse recitation playback.
-enum RepeatModeOption {
-  off,
-  repeatVerse,
-  repeatSurah,
-}
 
 /// Centralized offline-first audio playback controller powered by `just_audio`,
 /// `audio_service` (background playback + persistent media notification), and
@@ -58,7 +50,10 @@ class QuranAudioController extends ChangeNotifier {
                 (Platform.isAndroid ||
                     Platform.isIOS ||
                     Platform.isMacOS ||
-                    Platform.isLinux));
+                    Platform.isLinux)) {
+    _speed = ReadingPreferencesService.instance.audioSpeed;
+    _repeatMode = ReadingPreferencesService.instance.repeatMode;
+  }
 
   static final QuranAudioController instance = QuranAudioController._();
 
@@ -1217,6 +1212,7 @@ class QuranAudioController extends ChangeNotifier {
 
   Future<void> setSpeed(double newSpeed) async {
     _speed = newSpeed;
+    await ReadingPreferencesService.instance.setAudioSpeed(newSpeed);
     if (_player != null) {
       try {
         await _player!.setSpeed(newSpeed);
@@ -1239,6 +1235,7 @@ class QuranAudioController extends ChangeNotifier {
 
   Future<void> setRepeatMode(RepeatModeOption mode) async {
     _repeatMode = mode;
+    await ReadingPreferencesService.instance.setRepeatMode(mode);
     if (_player != null) {
       try {
         await _player!.setLoopMode(

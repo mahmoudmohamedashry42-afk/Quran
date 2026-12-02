@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:quran/main.dart';
+import 'package:quran/models/quran_models.dart';
 import 'package:quran/screens/mushaf_screen.dart';
 import 'package:quran/services/local_audio_path_service.dart';
 import 'package:quran/services/quran_audio_controller.dart';

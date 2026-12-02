@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/quran_models.dart';
 import '../models/surah.dart';
 import '../models/verse.dart';
 import '../services/quran_audio_controller.dart';
@@ -8,6 +9,7 @@ import '../services/reading_preferences_service.dart';
 import '../theme/quran_theme.dart';
 import '../widgets/mushaf_page_text.dart';
 import '../widgets/mushaf_verse_marker.dart';
+import '../widgets/settings_bottom_sheet.dart';
 
 class MushafScreen extends StatefulWidget {
   final Surah surah;
@@ -217,6 +219,39 @@ class _MushafScreenState extends State<MushafScreen> {
         widget.onSurahChanged?.call(newSurah);
       }
     }
+  }
+
+  void _openSettingsBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+        ),
+        child: SingleChildScrollView(
+          child: SettingsBottomSheet(
+            currentFontSize: ReadingPreferencesService.instance.fontSize,
+            onFontSizeChanged: ReadingPreferencesService.instance.setFontSize,
+            currentThemeMode: ReadingPreferencesService.instance.themeMode,
+            onThemeModeChanged: ReadingPreferencesService.instance.setThemeMode,
+            useUthmanicScript: ReadingPreferencesService.instance.useUthmanicScript,
+            onUthmanicScriptChanged: ReadingPreferencesService.instance.setUseUthmanicScript,
+            currentSpeed: ReadingPreferencesService.instance.audioSpeed,
+            onSpeedChanged: (speed) async {
+              await ReadingPreferencesService.instance.setAudioSpeed(speed);
+              await QuranAudioController.instance.setSpeed(speed);
+            },
+            currentRepeatMode: ReadingPreferencesService.instance.repeatMode,
+            onRepeatModeChanged: (mode) async {
+              await ReadingPreferencesService.instance.setRepeatMode(mode);
+              await QuranAudioController.instance.setRepeatMode(mode);
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _onVerseTapped(Verse verse) async {
@@ -837,10 +872,44 @@ class _MushafScreenState extends State<MushafScreen> {
                       Icons.settings,
                       color: theme.colorScheme.secondary,
                     ),
-                    onPressed: widget.onOpenSettings,
+                    onPressed: _openSettingsBottomSheet,
                   ),
                 ],
               ),
+              if (audio.speed != 1.0 || audio.repeatMode != RepeatModeOption.off)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    children: [
+                      if (audio.speed != 1.0)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            'السرعة: ${audio.speedLabel}',
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
+                          ),
+                        ),
+                      if (audio.speed != 1.0 && audio.repeatMode != RepeatModeOption.off)
+                        const SizedBox(width: 6),
+                      if (audio.repeatMode != RepeatModeOption.off)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.secondary.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            'التكرار: ${audio.repeatModeLabel}',
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: theme.colorScheme.secondary),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               if (audio.isDownloading)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
