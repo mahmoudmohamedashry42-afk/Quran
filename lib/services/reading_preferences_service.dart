@@ -7,6 +7,7 @@ import '../models/bookmark.dart';
 import '../models/reading_position.dart';
 import '../models/surah.dart';
 import '../models/verse.dart';
+import 'sqlite_quran_service.dart';
 
 /// Offline persistence service backed by [SharedPreferences] for:
 /// - Last read position (surah, verse, Mushaf page)
@@ -120,6 +121,10 @@ class ReadingPreferencesService extends ChangeNotifier {
     _lastReadPosition = next;
     notifyListeners();
 
+    try {
+      await SqliteQuranService.instance.saveLastRead(next);
+    } catch (_) {}
+
     final prefs = await _ensurePrefs();
     await prefs.setString(_lastReadKey, json.encode(next.toJson()));
   }
@@ -180,6 +185,9 @@ class ReadingPreferencesService extends ChangeNotifier {
       bookmark,
       ..._bookmarks.where((existing) => existing.id != bookmark.id),
     ];
+    try {
+      await SqliteQuranService.instance.saveBookmark(bookmark);
+    } catch (_) {}
     await _persistBookmarks(updated);
   }
 
@@ -188,6 +196,9 @@ class ReadingPreferencesService extends ChangeNotifier {
     if (!_bookmarkIds.contains(id)) return;
     final updated =
         _bookmarks.where((b) => b.id != id).toList(growable: false);
+    try {
+      await SqliteQuranService.instance.removeBookmark(id);
+    } catch (_) {}
     await _persistBookmarks(updated);
   }
 

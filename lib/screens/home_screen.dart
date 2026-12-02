@@ -79,21 +79,42 @@ class _HomeScreenState extends State<HomeScreen> {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const AppLogo(size: 38),
-                          const SizedBox(width: 10),
+                          const AppLogo(size: 36),
+                          const SizedBox(width: 6),
                           Text(
                             "القرآن الكريم",
                             style: TextStyle(
-                              fontSize: 21,
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
                               color: theme.colorScheme.primary,
                             ),
+                          ),
+                          IconButton(
+                            tooltip: theme.brightness == Brightness.dark ? 'الوضع الفاتح' : 'الوضع الليلي',
+                            icon: Icon(
+                              theme.brightness == Brightness.dark ? Icons.light_mode : Icons.dark_mode,
+                              size: 20,
+                              color: theme.colorScheme.secondary,
+                            ),
+                            onPressed: () {
+                              final nextMode = theme.brightness == Brightness.dark ? 'light' : 'dark';
+                              ReadingPreferencesService.instance.setThemeMode(nextMode);
+                            },
+                          ),
+                          IconButton(
+                            tooltip: 'تحميل التلاوة بدون إنترنت',
+                            icon: Icon(
+                              Icons.download_rounded,
+                              size: 20,
+                              color: theme.colorScheme.primary,
+                            ),
+                            onPressed: () => _showBatchDownloadDialog(context),
                           ),
                         ],
                       ),
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.only(right: 12.0),
+                          padding: const EdgeInsets.only(right: 8.0),
                           child: TextField(
                             controller: _searchController,
                             onChanged: (value) =>
@@ -602,6 +623,96 @@ class _HomeScreenState extends State<HomeScreen> {
               pageNumber: juz.startPage,
             );
           }
+        },
+      ),
+    );
+  }
+
+  void _showBatchDownloadDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('تحميل التلاوة بدون إنترنت'),
+        content: const Text(
+          'هل تريد تحميل جميع سور القرآن الكريم (صوت الشيخ محمد صديق المنشاوي) للاستماع إليها بدون اتصال بالإنترنت؟',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('إلغاء'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _startBatchDownload(context);
+            },
+            child: const Text('بدء التحميل'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _startBatchDownload(BuildContext context) {
+    final allSurahs = QuranDataService.instance.surahs;
+    final missingSurahs = allSurahs
+        .where((s) => !LocalAudioPathService.instance.isSurahDownloadedSync(s.number))
+        .map((s) => s.number)
+        .toList();
+
+    if (missingSurahs.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('جميع السور مُحملة مسبقاً للاستماع بدون إنترنت!')),
+      );
+      return;
+    }
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          int completed = 0;
+          String currentName = '';
+          bool isDownloading = true;
+
+          QuranAudioController.instance.downloadSurahsBatch(
+            missingSurahs,
+            onProgress: (c, t, name) {
+              if (dialogContext.mounted) {
+                setDialogState(() {
+                  completed = c;
+                  currentName = name;
+                  if (c >= t) isDownloading = false;
+                });
+              }
+            },
+          ).catchError((_) {
+            if (dialogContext.mounted) {
+              setDialogState(() => isDownloading = false);
+            }
+          });
+
+          return AlertDialog(
+            title: const Text('جاري تحميل التلاوة...'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                LinearProgressIndicator(value: missingSurahs.isNotEmpty ? completed / missingSurahs.length : 0),
+                const SizedBox(height: 16),
+                Text('جاري تحميل: سورة $currentName'),
+                const SizedBox(height: 8),
+                Text('المكتمل: $completed من ${missingSurahs.length}'),
+              ],
+            ),
+            actions: [
+              if (!isDownloading)
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('إغلاق'),
+                ),
+            ],
+          );
         },
       ),
     );

@@ -89,6 +89,9 @@ class QuranAudioController extends ChangeNotifier {
   static const List<int> sleepTimerMinutePresets = [0, 15, 30, 60];
   static const String reciterNameArabic = 'الشيخ محمد صديق المنشاوي';
 
+  /// Notifies listeners specifically when the active playing verse changes, preventing full-screen re-renders on position ticks.
+  final ValueNotifier<int?> playingVerseNotifier = ValueNotifier<int?>(null);
+
   final AudioPlayer? _injectedPlayer;
   final Dio? _injectedDio;
   final AssetAudioService _assetAudioService;
@@ -477,8 +480,9 @@ class QuranAudioController extends ChangeNotifier {
     _playingVerseNumber = resolvedVerse;
     if (prevPlayingVerse != _playingVerseNumber) {
       _syncNotificationMetadata();
+      playingVerseNotifier.value = resolvedVerse;
+      notifyListeners();
     }
-    notifyListeners();
   }
 
   Future<void> _handleVerseBoundaryReached(VerseTiming timing) async {
@@ -1341,6 +1345,31 @@ class QuranAudioController extends ChangeNotifier {
     }
   }
 
+  /// Downloads multiple surahs in batch into internal app storage with progress callbacks.
+  Future<void> downloadSurahsBatch(
+    List<int> surahNumbers, {
+    required Function(int completed, int total, String currentSurahName) onProgress,
+  }) async {
+    int completed = 0;
+    final total = surahNumbers.length;
+    for (final num in surahNumbers) {
+      if (LocalAudioPathService.instance.isSurahDownloadedSync(num)) {
+        completed++;
+        onProgress(completed, total, QuranDataService.instance.getSurahByNumber(num)?.nameArabic ?? '');
+        continue;
+      }
+      final surah = QuranDataService.instance.getSurahByNumber(num);
+      if (surah == null) continue;
+
+      onProgress(completed, total, surah.nameArabic);
+      try {
+        await loadSurah(surah, autoPlay: false, downloadIfMissing: true);
+      } catch (_) {}
+      completed++;
+    }
+    onProgress(total, total, 'اكتمل التحميل');
+  }
+
   @override
   void dispose() {
     unawaited(disposePlayerResources());
@@ -1368,6 +1397,8 @@ class QuranAudioController extends ChangeNotifier {
     _notificationPermissionDenied = false;
     _currentSurah = null;
     _activeVerseNumber = null;
+    _playingVerseNumber = null;
+    playingVerseNotifier.value = null;
     _position = Duration.zero;
     _duration = Duration.zero;
     _speed = 1.0;

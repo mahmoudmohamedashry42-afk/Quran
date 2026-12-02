@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../models/juz.dart';
 import '../models/surah.dart';
 import '../models/verse.dart';
+import 'sqlite_quran_service.dart';
 
 /// Top-level JSON parser suitable for running inside [compute].
 List<Surah> _parseQuranSurahsPayload(String jsonString) {
@@ -89,6 +90,19 @@ class QuranDataService {
   }
 
   Future<List<Surah>> _loadInternal(String assetPath) async {
+    try {
+      await SqliteQuranService.instance.init();
+      final surahsFromDb = await SqliteQuranService.instance.getSurahs();
+      if (surahsFromDb.isNotEmpty) {
+        loadFromSurahs(surahsFromDb);
+        return _surahs;
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('SQLite load failed, falling back to JSON asset: $e');
+      }
+    }
+
     final jsonString = await rootBundle.loadString(assetPath);
     final parsed = await compute(_parseQuranSurahsPayload, jsonString);
     loadFromSurahs(parsed);

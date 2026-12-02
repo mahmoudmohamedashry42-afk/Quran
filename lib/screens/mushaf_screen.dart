@@ -318,7 +318,7 @@ class _MushafScreenState extends State<MushafScreen> {
               Positioned.fill(
                 child: SafeArea(
                   child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
+                    behavior: HitTestBehavior.deferToChild,
                     onTap: _toggleBars,
                     child: hasIndexedPages
                         ? PageView.builder(
@@ -406,6 +406,7 @@ class _MushafScreenState extends State<MushafScreen> {
                                         color: theme.colorScheme.primary,
                                       ),
                                       overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
                                     ),
                                     Text(
                                       "الجزء $_activeJuzNumber • صفحة $_activePageNumber • آية $_activeVerseNumber",
@@ -413,85 +414,20 @@ class _MushafScreenState extends State<MushafScreen> {
                                         fontSize: 11,
                                         color: inkColor.withValues(alpha: 0.65),
                                       ),
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
                                     ),
                                   ],
                                 ),
                               ),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    tooltip: isActiveVerseBookmarked
-                                        ? "إزالة علامة الآية"
-                                        : "حفظ علامة الآية",
-                                    icon: Icon(
-                                      isActiveVerseBookmarked
-                                          ? Icons.bookmark
-                                          : Icons.bookmark_border,
-                                      size: 21,
-                                      color: isActiveVerseBookmarked
-                                          ? QuranTheme.mushafCrimson
-                                          : theme.colorScheme.secondary,
-                                    ),
-                                    onPressed: () async {
-                                      final verse = quranService.getVerse(
-                                        activeSurah.number,
-                                        _activeVerseNumber,
-                                      );
-                                      if (verse == null) return;
-                                      final added = await prefsService
-                                          .toggleVerseBookmark(
-                                        activeSurah,
-                                        verse,
-                                      );
-                                      if (!context.mounted) return;
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          duration: const Duration(seconds: 2),
-                                          content: Text(
-                                            added
-                                                ? 'تم حفظ آية ${verse.numberInSurah} من سورة ${activeSurah.nameArabic}'
-                                                : 'تمت إزالة علامة آية ${verse.numberInSurah}',
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                  IconButton(
-                                    icon: Text(
-                                      isSurahBookmarked ? "★" : "☆",
-                                      style: TextStyle(
-                                        fontSize: 22,
-                                        color: theme.colorScheme.secondary,
-                                      ),
-                                    ),
-                                    onPressed: () {
-                                      if (activeSurah.number ==
-                                          widget.surah.number) {
-                                        widget.onBookmarkToggle();
-                                      } else {
-                                        prefsService
-                                            .toggleSurahBookmark(activeSurah);
-                                      }
-                                    },
-                                  ),
-                                  IconButton(
-                                    icon: Icon(
-                                      Icons.play_arrow,
-                                      color: theme.colorScheme.primary,
-                                    ),
-                                    onPressed: widget.onOpenAudioPlayer,
-                                  ),
-                                  IconButton(
-                                    tooltip: 'إخفاء الأشرطة للقراءة',
-                                    icon: Icon(
-                                      Icons.fullscreen,
-                                      color: inkColor.withValues(alpha: 0.7),
-                                    ),
-                                    onPressed: _toggleBars,
-                                  ),
-                                ],
+                              IconButton(
+                                tooltip: 'إخفاء الأشرطة للقراءة',
+                                icon: Icon(
+                                  Icons.fullscreen,
+                                  size: 20,
+                                  color: inkColor.withValues(alpha: 0.7),
+                                ),
+                                onPressed: _toggleBars,
                               ),
                             ],
                           ),
@@ -681,26 +617,114 @@ class _MushafScreenState extends State<MushafScreen> {
           statusSubtitle = "التلاوة المرتلة";
         }
 
+        final isActiveVerseBookmarked = ReadingPreferencesService.instance.isVerseBookmarked(
+          activeSurah.number,
+          _activeVerseNumber,
+        );
+        final isSurahBookmarked = ReadingPreferencesService.instance.isSurahBookmarked(activeSurah.number);
+
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             color: overlaySurface,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: frameColor.withValues(alpha: 0.45),
               width: 0.8,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+                color: Colors.black.withValues(alpha: 0.1),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
               ),
             ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Row 1: Mushaf Reading Tools (A-, A+, Theme, Verse Bookmark, Surah Star, Fullscreen)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  IconButton(
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    padding: EdgeInsets.zero,
+                    tooltip: 'تصغير الخط (A-)',
+                    icon: Text('A-', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: theme.colorScheme.primary)),
+                    onPressed: () {
+                      final newSize = (widget.fontSize - 2.0).clamp(16.0, 36.0);
+                      ReadingPreferencesService.instance.setFontSize(newSize);
+                    },
+                  ),
+                  IconButton(
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    padding: EdgeInsets.zero,
+                    tooltip: 'تكبير الخط (A+)',
+                    icon: Text('A+', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: theme.colorScheme.primary)),
+                    onPressed: () {
+                      final newSize = (widget.fontSize + 2.0).clamp(16.0, 36.0);
+                      ReadingPreferencesService.instance.setFontSize(newSize);
+                    },
+                  ),
+                  IconButton(
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    padding: EdgeInsets.zero,
+                    tooltip: theme.brightness == Brightness.dark ? 'الوضع الفاتح' : 'الوضع الليلي',
+                    icon: Icon(
+                      theme.brightness == Brightness.dark ? Icons.light_mode : Icons.dark_mode,
+                      size: 19,
+                      color: theme.colorScheme.secondary,
+                    ),
+                    onPressed: () {
+                      final nextMode = theme.brightness == Brightness.dark ? 'light' : 'dark';
+                      ReadingPreferencesService.instance.setThemeMode(nextMode);
+                    },
+                  ),
+                  IconButton(
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    padding: EdgeInsets.zero,
+                    tooltip: isActiveVerseBookmarked ? "إزالة علامة الآية" : "حفظ علامة الآية",
+                    icon: Icon(
+                      isActiveVerseBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                      size: 19,
+                      color: isActiveVerseBookmarked ? QuranTheme.mushafCrimson : theme.colorScheme.secondary,
+                    ),
+                    onPressed: () async {
+                      final verse = QuranDataService.instance.getVerse(
+                        activeSurah.number,
+                        _activeVerseNumber,
+                      );
+                      if (verse == null) return;
+                      await ReadingPreferencesService.instance.toggleVerseBookmark(activeSurah, verse);
+                    },
+                  ),
+                  IconButton(
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    padding: EdgeInsets.zero,
+                    icon: Text(
+                      isSurahBookmarked ? "★" : "☆",
+                      style: TextStyle(fontSize: 20, color: theme.colorScheme.secondary),
+                    ),
+                    onPressed: () {
+                      if (activeSurah.number == widget.surah.number) {
+                        widget.onBookmarkToggle();
+                      } else {
+                        ReadingPreferencesService.instance.toggleSurahBookmark(activeSurah);
+                      }
+                    },
+                  ),
+                  IconButton(
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    padding: EdgeInsets.zero,
+                    tooltip: 'إخفاء الأشرطة للقراءة',
+                    icon: Icon(Icons.fullscreen, size: 19, color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
+                    onPressed: _toggleBars,
+                  ),
+                ],
+              ),
+              const Divider(height: 8, thickness: 0.5),
+              // Row 2: Audio Player Mini Bar
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

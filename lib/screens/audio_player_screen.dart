@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/surah.dart';
 import '../services/quran_audio_controller.dart';
+import '../services/reading_preferences_service.dart';
 import '../theme/quran_theme.dart';
 import '../widgets/app_logo.dart';
 
@@ -133,7 +134,17 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                               color: theme.colorScheme.primary,
                             ),
                           ),
-                          const SizedBox(width: 48),
+                          IconButton(
+                            tooltip: theme.brightness == Brightness.dark ? 'الوضع الفاتح' : 'الوضع الليلي',
+                            icon: Icon(
+                              theme.brightness == Brightness.dark ? Icons.light_mode : Icons.dark_mode,
+                              color: theme.colorScheme.secondary,
+                            ),
+                            onPressed: () {
+                              final nextMode = theme.brightness == Brightness.dark ? 'light' : 'dark';
+                              ReadingPreferencesService.instance.setThemeMode(nextMode);
+                            },
+                          ),
                         ],
                       ),
 
